@@ -1,6 +1,6 @@
 ---
 name: z-sci-viz-lab
-description: 可视化科普 skill。当用户要求"可视化科普""互动科普实验""科学交互演示""把XX做成互动页面""像挂谷猜想那样做个科普页"时使用。把任何数学或科学概念（如挂谷猜想、日食、月食、太阳系、四季、月相、潮汐）变成电脑和手机都能访问的单页互动实验：先事实核验，再建直觉模型，给出正式定义，设计参数滑杆加实时反馈的互动实验，写清边界说明与来源追溯，最后用 Vite 打包单文件并发布到 Cloudflare Pages。支持两种方式：用 templates/prompt-template.txt 生成全新主题单页，或按 templates/scene-template.js 为 sci-viz-lab 现有项目扩展场景。
+description: 可视化科普 skill。当用户要求"可视化科普""互动科普实验""科学交互演示""把XX做成互动页面""像挂谷猜想那样做个科普页"时使用。把任何数学或科学概念（如挂谷猜想、日食、月食、太阳系、四季、月相、潮汐）变成电脑和手机都能访问的单页互动实验：先事实核验，再建直觉模型，给出正式定义，设计参数滑杆加实时反馈的互动实验，写清边界说明与来源追溯，最后用 Vite 打包单文件并发布到 Cloudflare Workers（亦支持现有 Cloudflare Pages 项目）。支持两种方式：用 templates/prompt-template.txt 生成全新主题单页，或按 templates/scene-template.js 为 sci-viz-lab 现有项目扩展场景。
 ---
 
 # z-sci-viz-lab：可视化科普
@@ -20,7 +20,7 @@ description: 可视化科普 skill。当用户要求"可视化科普""互动科�
 5. **边界说明**：明确页面演示只用于建立直觉，不能充当数学证明；写清已解决与仍开放的问题
 6. **来源追溯**：所有重要结论都能回到官方资料、原始论文或可靠综述，页面末尾列出来源链接
 7. **Vite 单文件构建**：`npm run build`，用 vite-plugin-singlefile 打包成单个 `dist/index.html`
-8. **Cloudflare Pages 发布**：`npm run deploy`，得到电脑手机都能直接访问的线上地址
+8. **Cloudflare Workers 发布**（亦支持 Cloudflare Pages）：用 [`cf` CLI](https://developers.cloudflare.com/cf/) 发布到 [Cloudflare Workers 静态资源](https://developers.cloudflare.com/workers/static-assets/)——运行 `cf init .` 自动生成 [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) 后 `cf deploy`，或直接 `cf deploy ./dist` 发布单文件目录；已有 Cloudflare Pages 项目也可继续使用 `npm run deploy`
 
 详细方法论见 [references/workflow.md](references/workflow.md)。
 
@@ -63,6 +63,38 @@ description: 可视化科普 skill。当用户要求"可视化科普""互动科�
 - **技术栈**：Vite + Three.js（三维）+ HTML Canvas（二维）+ vite-plugin-singlefile
 - **架构**：`src/scenes/` 场景插件架构，`registry.js` 注册表 + `scene-loader.js` 切换与渲染循环
 - **视觉**：编辑部科学手册风（暖米白背景、深海军蓝实验区、红色强调、等宽字体参数标注）
+
+### Cloudflare Workers（推荐）
+
+使用 [`cf` CLI](https://developers.cloudflare.com/cf/)（需 Node.js >= 22.18）将静态单页发布到 Cloudflare Workers：
+
+```bash
+npm install --global cf   # 首次安装 cf CLI
+cf auth login             # 登录 Cloudflare 账号（CI/无头环境认证见 https://developers.cloudflare.com/cf/ci/）
+```
+
+**方式 1：直接发布单文件产物目录（保留独立 `dist/index.html`，零配置）**
+
+```bash
+npm install               # 安装依赖（Node.js >= 20）
+npm run dev               # 本地开发
+npm run build             # 构建，产出独立单文件 dist/index.html
+cf deploy ./dist          # 将 dist/ 作为静态资源 Worker 发布
+```
+
+**方式 2：自动配置项目（Vite 7+，需 `package.json` 包含 `"type": "module"`）**
+
+```bash
+cf init .                 # 自动检测 Vite、安装依赖并生成 cloudflare.config.ts 与 deploy 脚本
+cf dev                    # 本地开发（Workers 运行时环境）
+cf deploy                 # 构建并发布到 Cloudflare Workers
+```
+
+> 说明：`cf init .` 会接入 `@cloudflare/vite-plugin`，构建后的单文件会输出到 `.cloudflare/output/v1/workers/default/assets/index.html`；如需保留独立的 `dist/index.html` 便于离线分享或归档，优先使用方式 1（`npm run build && cf deploy ./dist`）。需要自定义路由回退或绑定时，再编辑 `cloudflare.config.ts`。
+
+### Cloudflare Pages（现有项目）
+
+若扩展已配置 Cloudflare Pages 的现有项目（如 `sci-viz-lab`），可继续使用原有命令：
 
 ```bash
 npm install       # 安装依赖（Node.js >= 20）

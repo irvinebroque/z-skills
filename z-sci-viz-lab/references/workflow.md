@@ -67,7 +67,39 @@ npm run build   # vite-plugin-singlefile 打包为单个 dist/index.html
 5. 至少检查 390×844、1440×900、1920×1080、2560×1440 四档分辨率，无横向滚动
 6. 标题、标点不被面板遮挡
 
-## 第 8 步：Cloudflare Pages 发布
+## 第 8 步：Cloudflare Workers 发布（及 Cloudflare Pages 选项）
+
+### Cloudflare Workers（推荐）
+
+使用 [`cf` CLI](https://developers.cloudflare.com/cf/)（需 Node.js >= 22.18）将静态页面发布为 [Cloudflare Workers 静态资源](https://developers.cloudflare.com/workers/static-assets/)。首次使用先安装并登录（CI/无头环境认证见 [cf CI 文档](https://developers.cloudflare.com/cf/ci/)）：
+
+```bash
+npm install --global cf
+cf auth login
+```
+
+根据是否需要保留独立的 `dist/index.html` 选择其一：
+
+- **直接发布单文件产物目录（推荐，保留 `dist/index.html`）**：
+
+  ```bash
+  npm run build      # 产出独立单文件 dist/index.html
+  cf deploy ./dist   # 零配置发布为静态资源 Worker
+  ```
+
+- **自动配置项目（Vite 7+，需 `package.json` 包含 `"type": "module"`）**：运行 `cf init .` 自动检测 Vite 并生成 [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) 与 `deploy` 脚本，随后使用 `cf dev` 本地调试、`cf deploy` 一键构建发布（也可连接 Git 仓库通过 [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) 自动部署）：
+
+  ```bash
+  cf init .
+  cf dev
+  cf deploy
+  ```
+
+  > 提示：`cf init .` 会接入 `@cloudflare/vite-plugin`，构建产物输出到 `.cloudflare/output/v1/workers/default/assets/index.html`；若需保留独立 `dist/index.html` 离线分发，请使用上面的 `cf deploy ./dist`。若项目已包含 `wrangler.toml` / `wrangler.jsonc`，迁移前请先使用 `cf migrate`，勿直接运行 `cf init .`。
+
+### Cloudflare Pages（现有项目）
+
+如果是在已有 Cloudflare Pages 配置的项目上继续发布：
 
 ```bash
 npm run deploy   # 需先 wrangler login
