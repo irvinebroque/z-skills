@@ -149,7 +149,7 @@
 2. 最终产物打包为单个 dist/index.html
 3. 提供 npm run dev
 4. 提供 npm run build
-5. 提供 Cloudflare Pages 发布命令
+5. 优先提供 Cloudflare Workers 发布命令（使用 cf CLI：通过 `cf deploy ./dist` 直接发布单文件产物，或通过 `cf init .` 自动生成 cloudflare.config.ts 后用 `cf dev` / `cf deploy` 发布；配置说明见 https://developers.cloudflare.com/cf/projects/cloudflare-config/），亦可在说明中保留 Cloudflare Pages 作为备选发布方式
 6. 提供 README，写明运行方法、在线地址、资料来源和演示边界
 7. 提供清晰的项目目录
 8. 代码中不要写入密钥

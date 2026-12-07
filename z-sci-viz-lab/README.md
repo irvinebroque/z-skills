@@ -10,7 +10,20 @@
 2. **扩展现有项目**：按 `templates/scene-template.js` 编写场景模块，在 sci-viz-lab 的 `src/main.js` 注册并添加 Tab
 3. 完整流程与检查清单见 `references/workflow.md` 和 `SKILL.md`
 
-构建与部署：
+构建与部署（推荐通过 [`cf` CLI](https://developers.cloudflare.com/cf/) 发布到 [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/)；执行 `cf init .` 可自动生成 [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/)）：
+
+```bash
+# Cloudflare Workers（方式 1：保留独立单文件 dist/index.html，直接发布目录）
+npm run build     # 单文件 dist/index.html
+cf deploy ./dist  # 需先 npm install -g cf && cf auth login
+
+# Cloudflare Workers（方式 2：自动配置 Vite 7+ 项目后本地调试与发布）
+cf init .         # 自动配置并生成 cloudflare.config.ts
+cf dev            # 本地开发
+cf deploy         # 构建并发布
+```
+
+已有 Cloudflare Pages 项目也可继续使用：
 
 ```bash
 npm run build     # 单文件 dist/index.html
