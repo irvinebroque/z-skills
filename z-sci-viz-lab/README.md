@@ -13,11 +13,14 @@
 构建与部署（推荐通过 [`cf` CLI](https://developers.cloudflare.com/cf/) 发布到 [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/)；执行 `cf init .` 可自动生成 [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/)）：
 
 ```bash
+npm install -g cf@latest && cf auth login
+
 # Cloudflare Workers（方式 1：保留独立单文件 dist/index.html，直接发布目录）
 npm run build     # 单文件 dist/index.html
-cf deploy ./dist  # 需先 npm install -g cf && cf auth login
+cf deploy ./dist
 
 # Cloudflare Workers（方式 2：自动配置 Vite 7+ 项目后本地调试与发布）
+npm install       # 安装 Vite 等项目依赖
 cf init .         # 自动配置并生成 cloudflare.config.ts
 cf dev            # 本地开发
 cf deploy         # 构建并发布

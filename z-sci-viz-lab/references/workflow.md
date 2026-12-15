@@ -51,7 +51,7 @@
 ## 第 7 步：Vite 单文件构建
 
 ```bash
-npm install     # Node.js >= 20
+npm install     # 使用受支持的 Node.js LTS 最新补丁版本
 npm run dev     # 本地开发，实测所有交互
 npm run build   # vite-plugin-singlefile 打包为单个 dist/index.html
 ```
@@ -71,10 +71,10 @@ npm run build   # vite-plugin-singlefile 打包为单个 dist/index.html
 
 ### Cloudflare Workers（推荐）
 
-使用 [`cf` CLI](https://developers.cloudflare.com/cf/)（需 Node.js >= 22.18）将静态页面发布为 [Cloudflare Workers 静态资源](https://developers.cloudflare.com/workers/static-assets/)。首次使用先安装并登录（CI/无头环境认证见 [cf CI 文档](https://developers.cloudflare.com/cf/ci/)）：
+使用 [`cf` CLI](https://developers.cloudflare.com/cf/)（需使用受支持的 Node.js LTS 最新补丁版本）将静态页面发布为 [Cloudflare Workers 静态资源](https://developers.cloudflare.com/workers/static-assets/)。首次使用先安装并登录（CI/无头环境认证见 [cf CI 文档](https://developers.cloudflare.com/cf/ci/)）：
 
 ```bash
-npm install --global cf
+npm install --global cf@latest
 cf auth login
 ```
 
@@ -90,12 +90,13 @@ cf auth login
 - **自动配置项目（Vite 7+，需 `package.json` 包含 `"type": "module"`）**：运行 `cf init .` 自动检测 Vite 并生成 [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) 与 `deploy` 脚本，随后使用 `cf dev` 本地调试、`cf deploy` 一键构建发布（也可连接 Git 仓库通过 [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) 自动部署）：
 
   ```bash
+  npm install
   cf init .
   cf dev
   cf deploy
   ```
 
-  > 提示：`cf init .` 会接入 `@cloudflare/vite-plugin`，构建产物输出到 `.cloudflare/output/v1/workers/default/assets/index.html`；若需保留独立 `dist/index.html` 离线分发，请使用上面的 `cf deploy ./dist`。若项目已包含 `wrangler.toml` / `wrangler.jsonc`，迁移前请先使用 `cf migrate`，勿直接运行 `cf init .`。
+  > 提示：`cf init .` 会接入 `@cloudflare/vite-plugin`，构建产物输出到 `.cloudflare/output/v1/workers/default/assets/index.html`；若需保留独立 `dist/index.html` 离线分发，请使用上面的 `cf deploy ./dist`。已有 Wrangler 配置的 Workers 项目先用 `cf migrate --dry-run` 预览，再用 `cf migrate` 迁移；Pages 项目请使用下方流程。
 
 ### Cloudflare Pages（现有项目）
 

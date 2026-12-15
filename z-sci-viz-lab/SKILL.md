@@ -66,17 +66,17 @@ description: 可视化科普 skill。当用户要求"可视化科普""互动科�
 
 ### Cloudflare Workers（推荐）
 
-使用 [`cf` CLI](https://developers.cloudflare.com/cf/)（需 Node.js >= 22.18）将静态单页发布到 Cloudflare Workers：
+使用 [`cf` CLI](https://developers.cloudflare.com/cf/)（需使用受支持的 Node.js LTS 最新补丁版本）将静态单页发布到 Cloudflare Workers：
 
 ```bash
-npm install --global cf   # 首次安装 cf CLI
+npm install --global cf@latest   # 首次安装 cf CLI
 cf auth login             # 登录 Cloudflare 账号（CI/无头环境认证见 https://developers.cloudflare.com/cf/ci/）
 ```
 
 **方式 1：直接发布单文件产物目录（保留独立 `dist/index.html`，零配置）**
 
 ```bash
-npm install               # 安装依赖（Node.js >= 20）
+npm install               # 安装依赖（使用受支持的 Node.js LTS 最新补丁版本）
 npm run dev               # 本地开发
 npm run build             # 构建，产出独立单文件 dist/index.html
 cf deploy ./dist          # 将 dist/ 作为静态资源 Worker 发布
@@ -85,6 +85,7 @@ cf deploy ./dist          # 将 dist/ 作为静态资源 Worker 发布
 **方式 2：自动配置项目（Vite 7+，需 `package.json` 包含 `"type": "module"`）**
 
 ```bash
+npm install               # 先安装项目依赖，以便检测 Vite 版本
 cf init .                 # 自动检测 Vite、安装依赖并生成 cloudflare.config.ts 与 deploy 脚本
 cf dev                    # 本地开发（Workers 运行时环境）
 cf deploy                 # 构建并发布到 Cloudflare Workers
@@ -97,7 +98,7 @@ cf deploy                 # 构建并发布到 Cloudflare Workers
 若扩展已配置 Cloudflare Pages 的现有项目（如 `sci-viz-lab`），可继续使用原有命令：
 
 ```bash
-npm install       # 安装依赖（Node.js >= 20）
+npm install       # 安装依赖（使用受支持的 Node.js LTS 最新补丁版本）
 npm run dev       # 本地开发
 npm run build     # 构建，产出单文件 dist/index.html
 npm run deploy    # 发布到 Cloudflare Pages（需先登录 Wrangler）
